@@ -1,0 +1,7 @@
+# Safe test indicators
+# Google public DNS (benign)
+8.8.8.8
+# EICAR antivirus test file (harmless, but every AV engine flags it)
+275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+# A normal domain
+example.com
