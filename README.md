@@ -48,3 +48,10 @@ python triage.py example.com --json
 - [ ] Add more sources (AlienVault OTX, URLhaus)
 - [ ] Accept a full SIEM alert (JSON) instead of a single IOC
 - [ ] Expose the lookups as an MCP server so Claude Code can call them directly
+
+
+## Prompt tuning
+
+The first version wrote long, paragraph-style summaries that took too long to read during triage. I added two rules to the system prompt: keep the summary to two sentences, and give at most four evidence points and three recommended actions, most important first.
+
+Result: The summaries dropped from a full paragraph to two sentences, and evidence and actions became prioritised lists. Verdicts and confidence levels didn't change on the sample indicators. Before and after outputs are in [`examples/`](examples/). Before contained 50 lines, after 39 lines.
