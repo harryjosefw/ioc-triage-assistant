@@ -1,0 +1,50 @@
+
+=== 8.8.8.8 (ip) ===
+Verdict:    BENIGN (confidence: high)
+Summary:    8.8.8.8 is an IP address owned by Google LLC and is widely known as Google Public DNS. No VirusTotal engine flags it as malicious or suspicious, and its AbuseIPDB confidence score is 0. The 280 AbuseIPDB reports in 90 days and the 'suspicious-udp' tag are minor contradictory signals, most likely noise from high-volume DNS traffic, spoofed sources or misreporting, though the enrichment does not include report details to confirm this. The verdict covers the IP itself; a benign resolver can still carry malicious DNS queries from a compromised host.
+Evidence:
+  - VirusTotal: 0 malicious and 0 suspicious detections, with 55 harmless and 37 undetected
+  - VirusTotal community reputation is strongly positive at 568
+  - AbuseIPDB abuse confidence score is 0 despite 280 reports in the last 90 days
+  - Both sources attribute the IP to Google LLC in the US
+  - AbuseIPDB lists the usage type as Content Delivery Network and the IP is not a Tor node
+  - VirusTotal tag 'suspicious-udp' is present but is not supported by any engine detection
+Next steps:
+  - Do not block this IP without an impact check, as doing so may disrupt DNS resolution for systems that use it
+  - Close the indicator as benign if no other suspicious activity is linked to the alert
+  - If the alert involved DNS traffic, review the queried domains and the source host for signs of tunneling or command and control, since the resolver's reputation does not clear the queries
+  - If policy requires internal resolvers, identify hosts querying 8.8.8.8 directly and correct their configuration
+  - Consider adding the IP to a known-good list to reduce false positives, while keeping DNS query logging and detection active
+
+=== 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f (hash) ===
+Verdict:    BENIGN (confidence: high)
+Summary:    This hash is the SHA-256 of the EICAR antivirus test file, a harmless industry-standard string that security products detect by design. The 66 malicious detections are therefore expected and do not indicate real malware. The file names in the enrichment (eicar.com and variants) support this. The only enrichment source is VirusTotal, and there is no context on where or how the file was seen in the environment. The alert most likely reflects security control testing, but the source should be confirmed.
+Evidence:
+  - Four of the five listed file names are eicar.com or numbered variants of it, matching the EICAR antivirus test file; the fifth is e.txt.
+  - The hash 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f is the widely published SHA-256 of the standard 68-byte EICAR test file.
+  - 66 engines flag the file as malicious and 2 do not, which is expected because vendors deliberately detect EICAR.
+  - VirusTotal reputation is strongly positive (3809), which is inconsistent with a genuine malware sample detected this widely.
+  - Tags such as long-sleeps, detect-debug-environment, via-tor and powershell, and the Powershell file type, conflict with a simple test string. They are likely misclassification or sandbox and submission artefacts, and no behavioural detail is provided to support them.
+Next steps:
+  - Confirm whether the detection matches an authorised antivirus, EDR, email gateway or proxy test, and identify the user or system that introduced the file.
+  - If the test was authorised, close the alert as a benign test detection and record the source.
+  - If no test was planned, review the host, user and delivery path for related activity, since someone may be probing security controls.
+  - Verify that the security control blocked or quarantined the file as expected, and investigate any control that missed it.
+  - Do not add a broad allowlist entry for this hash, as that would stop EICAR from being used to validate detection; tag it as a known test file in the SIEM or SOAR instead.
+
+=== example.com (domain) ===
+Verdict:    BENIGN (confidence: high)
+Summary:    example.com shows no malicious or suspicious detections in VirusTotal: 59 engines rate it harmless and 33 leave it undetected, with a positive reputation score of 30. The domain is also reserved by IANA for documentation and example use (RFC 2606), so it commonly appears as a placeholder. The enrichment comes from a single source and lacks WHOIS, passive DNS, hosting and internal telemetry, but nothing in it suggests malicious activity.
+Evidence:
+  - VirusTotal: 0 malicious and 0 suspicious detections across 92 engine results
+  - VirusTotal: 59 engines rate the domain harmless and 33 undetected
+  - VirusTotal reputation score is positive (30)
+  - No threat-related tags are associated with the domain
+  - Context outside the enrichment: example.com is an IANA-reserved documentation domain under RFC 2606
+  - Data gap: country and AS owner are null, and no WHOIS, passive DNS or internal log data was provided
+Next steps:
+  - Close the indicator as benign; do not block it on the basis of this data
+  - Check where the indicator came from, as it may be a placeholder or test value left in a report, rule, template or feed
+  - If it came from a threat feed or detection rule, remove it or add it to an allowlist to reduce false positives
+  - If it was seen in live traffic alongside other suspicious activity, review the originating host and process, since malware and scripts sometimes use well-known domains for connectivity checks
+  - Verify that the observed value is exactly example.com and not a lookalike, or a longer hostname that merely contains it
