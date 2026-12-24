@@ -1,0 +1,39 @@
+
+=== 8.8.8.8 (ip) ===
+Verdict:    BENIGN (confidence: high)
+Summary:    8.8.8.8 is Google LLC infrastructure (its well-known public DNS resolver) with no malicious or suspicious vendor detections and a 0 abuse confidence score. The 280 abuse reports and a "suspicious-udp" tag are most likely noise from heavy DNS use, so do not block on this data alone.
+Evidence:
+  - VirusTotal: 0 malicious and 0 suspicious detections, with 55 harmless and 37 undetected, and a reputation of +568.
+  - AbuseIPDB: abuse confidence score is 0 despite 280 reports in 90 days, suggesting the reports are not considered credible evidence of abuse.
+  - Both sources attribute the IP to Google LLC in the US, and it is not a Tor node.
+  - Minor contrary signal: VirusTotal tags it "suspicious-udp", which is consistent with high-volume DNS traffic but is not explained in the data.
+Next steps:
+  - Close the indicator as benign and do not block it, since blocking could disrupt DNS resolution.
+  - If an alert triggered this lookup, investigate the source host and its DNS queries for tunnelling or unusual domains, as the enrichment covers only the IP and not your traffic.
+  - If policy requires internal resolvers, check why the host is using external DNS directly, and tune detections to suppress this IP as a standalone indicator.
+
+=== 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f (hash) ===
+Verdict:    BENIGN (confidence: high)
+Summary:    This hash is the EICAR antivirus test file, a harmless string that security products detect by design. The 64 malicious detections are expected and do not indicate a real threat, though the source of the file should be confirmed as authorised testing.
+Evidence:
+  - The SHA-256 matches the well-known 68-byte EICAR standard antivirus test file.
+  - Several VirusTotal file names follow the pattern 'eicar.com-<number>', consistent with the EICAR test file.
+  - 64 engines flag it as malicious and 2 do not, which is expected because vendors detect EICAR deliberately; the enrichment does not include the detection names.
+  - Tags such as 'powershell', 'detect-debug-environment' and 'long-sleeps' look alarming but are not credible for a static test string and are likely sandbox or submission artefacts.
+Next steps:
+  - Confirm with the host or user owner that the file came from authorised AV, EDR or mail gateway testing.
+  - If no test is confirmed, investigate how the file arrived and review nearby activity on the host, as it may indicate someone probing defences.
+  - Close as a benign test detection once confirmed, and tag the hash as EICAR in the SIEM or TIP without suppressing AV detection of it.
+
+=== example.com (domain) ===
+Verdict:    BENIGN (confidence: high)
+Summary:    No VirusTotal engine flags example.com as malicious or suspicious, and its community reputation is positive. Only one source was available, but nothing in it suggests a threat.
+Evidence:
+  - VirusTotal: 0 malicious and 0 suspicious detections across 92 engines
+  - 59 engines rate the domain harmless; 33 are undetected
+  - Positive VirusTotal reputation score of 30
+  - Data gap: no passive DNS, WHOIS, hosting or internal sighting data was supplied, and the country and AS owner fields are empty
+Next steps:
+  - Close the indicator as benign and do not block it
+  - Check the source alert or feed to see why this domain was submitted, as it may be a placeholder or a parsing error
+  - Reopen triage if internal logs show unusual traffic to the domain, such as beaconing or unexpected data volumes
