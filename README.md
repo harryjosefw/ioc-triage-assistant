@@ -23,7 +23,7 @@ As a SOC analyst I enrich indicators by hand across several threat intel sites, 
 ## Setup
 
 ```bash
-git clone https://github.com/harrywren86/ioc-triage-assistant.git
+git clone https://github.com/harryjosefw/ioc-triage-assistant.git
 cd ioc-triage-assistant
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
