@@ -1,6 +1,6 @@
 # IOC Triage Assistant
 
-A command-line tool that takes an indicator of compromise (IP address, domain or file hash), enriches it with threat intelligence from AbuseIPDB and VirusTotal, and uses Claude to produce an analyst-style triage note: verdict, confidence, key evidence, MITRE ATT&CK mapping and recommended next steps.
+A command-line tool that takes an indicator of compromise (IP address, domain or file hash), enriches it with threat intelligence from AbuseIPDB, VirusTotal and AlienVault OTX, and uses Claude to produce an analyst-style triage note: verdict, confidence, key evidence, MITRE ATT&CK mapping and recommended next steps.
 
 ## Why I built it
 
@@ -9,7 +9,7 @@ As a SOC analyst I enrich indicators by hand across several threat intel sites, 
 ## How it works
 
 1. Detects the indicator type (IPv4/IPv6, domain, MD5/SHA-1/SHA-256).
-2. Queries AbuseIPDB (IPs) and VirusTotal (all types).
+2. Queries AbuseIPDB (IPs), VirusTotal and AlienVault OTX (all types).
 3. Sends the enrichment to Claude with a fixed JSON schema, so every verdict has the same structure.
 4. Prints a readable report, or raw JSON with `--json`.
 
@@ -17,6 +17,7 @@ As a SOC analyst I enrich indicators by hand across several threat intel sites, 
 
 - API keys live in a local `.env` file that is git-ignored.
 - Threat intel results come from third parties and are treated as untrusted: they are wrapped in `<enrichment>` tags and the model is told never to follow instructions inside them (a prompt injection defence, OWASP LLM01).
+- AlienVault OTX pulse names are written by the community, so they're cut to 150 characters before reaching Claude, limiting the room for an injected instruction.
 - The model only produces a recommendation; it takes no actions.
 - Only public or test indicators are used in this repo.
 
@@ -27,7 +28,7 @@ git clone https://github.com/harryjosefw/ioc-triage-assistant.git
 cd ioc-triage-assistant
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # add your AbuseIPDB and VirusTotal keys
+cp .env.example .env   # add your AbuseIPDB, VirusTotal and AlienVault OTX keys
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 ```
 
@@ -41,13 +42,20 @@ python triage.py example.com --json
 
 ## Example output
 
-(Add a screenshot or paste an example run here.)
+Coming soon
+
+## Lessons from testing
+
+- Known-malicious IP (91.243.22.180): flagged as suspicious, medium confidence. AbuseIPDB was strong (94), VirusTotal weak, and OTX had a year-old botnet pulse. Claude noted the age gap and that ISP addresses get reassigned, so it suggested a time-limited block.
+- Fresh C2 IP from ThreatFox: returned clean across all three sources, because new attacker infrastructure often isn't in reputation feeds yet. That's why the tool reports confidence, not just a verdict.
 
 ## Roadmap
 
-- [ ] Add more sources (AlienVault OTX, URLhaus)
+- [x] Add more sources (AlienVault OTX, URLhaus)
 - [ ] Accept a full SIEM alert (JSON) instead of a single IOC
 - [ ] Expose the lookups as an MCP server so Claude Code can call them directly
+- [ ] Add abuse.ch ThreatFox to catch fresh C2 infrastructure
+- [ ] Fetch AbuseIPDB report categories so the abuse type can be mapped to MITRE ATT&CK
 
 
 ## Prompt tuning
