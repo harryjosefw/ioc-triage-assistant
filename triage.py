@@ -21,6 +21,7 @@ load_dotenv()
 MODEL = "claude-opus-5-6"
 ABUSEIPDB_KEY = os.getenv("ABUSEIPDB_API_KEY")
 VT_KEY = os.getenv("VT_API_KEY")
+OTX_KEY = os.getenv("OTX_API_KEY")
 TIMEOUT = 15  # seconds for each threat intel lookup
 
 
@@ -83,6 +84,37 @@ def check_virustotal(value: str, kind: str) -> dict:
         "names": a.get("names", [])[:5],
     }
 
+def check_otx(value: str, kind: str) -> dict:
+    """AlienVault OTX: how many community threat reports ("pulses") mention this IOC."""
+    if kind == "ip":
+        section = "IPv6" if ":" in value else "IPv4"
+    else:
+        section = {"domain": "domain", "hash": "file"}[kind]
+    r = requests.get(
+        f"https://otx.alienvault.com/api/v1/indicators/{section}/{value}/general",
+        headers={"X-OTX-API-KEY": OTX_KEY},
+        timeout=TIMEOUT,
+    )
+    if r.status_code == 404:
+        return {"found": False}
+    r.raise_for_status()
+    info = r.json().get("pulse_info", {})
+    pulses = info.get("pulses", [])
+    return {
+        "found": True,
+        "pulse_count": info.get("count", 0),
+        # Pulse names are written by anyone in the OTX community, so keep them short
+        "recent_pulses": [
+            {
+                "name": (p.get("name") or "")[:150],
+                "created": (p.get("created") or "")[:10],
+                "tags": p.get("tags", [])[:5],
+                "malware_families": [m.get("display_name") for m in p.get("malware_families", [])][:3],
+            }
+            for p in pulses[:5]
+        ],
+    }
+
 
 def enrich(value: str, kind: str) -> dict:
     """Run every lookup that applies. A failed lookup is recorded, not fatal."""
@@ -92,6 +124,8 @@ def enrich(value: str, kind: str) -> dict:
         lookups.append(("abuseipdb", lambda: check_abuseipdb(value)))
     if VT_KEY:
         lookups.append(("virustotal", lambda: check_virustotal(value, kind)))
+    if OTX_KEY:
+        lookups.append(("alienvault_otx", lambda: check_otx(value, kind)))
     for name, lookup in lookups:
         try:
             intel[name] = lookup()
