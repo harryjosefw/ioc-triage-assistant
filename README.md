@@ -44,8 +44,6 @@ python alert_triage.py samples/alert_benign.json
 
 ## Alert Triage
 
-## Alert triage
-
 `alert_triage.py` takes a whole EDR alert exported as JSON, extracts every public IP, domain and file hash, triages each one, then asks Claude for an alert-level verdict: true or false positive, severity, the attack story and MITRE ATT&CK techniques. Internal addresses and names are skipped.
 
 Tested on two made-up alerts:
