@@ -1,0 +1,25 @@
+{
+  "alertId": "da638799999999999999_-1111111111",
+  "title": "PowerShell script execution by IT admin",
+  "severity": "Low",
+  "category": "Execution",
+  "detectionSource": "EDR",
+  "createdDateTime": "2026-12-21T14:02:10Z",
+  "description": "PowerShell executed a signed script from the IT software deployment share.",
+  "device": { "hostname": "IT-ADMIN-007", "osPlatform": "Windows11", "localIp": "10.20.40.7" },
+  "user": { "accountName": "it.admin", "domain": "CORP" },
+  "evidence": [
+    {
+      "type": "process",
+      "fileName": "powershell.exe",
+      "commandLine": "powershell.exe -ExecutionPolicy AllSigned -File \\\\fileserver\\deploy\\Update-Office.ps1",
+      "signer": "CORP IT Code Signing"
+    },
+    {
+      "type": "network",
+      "remoteUrl": "https://www.microsoft.com/en-gb/microsoft-365",
+      "remotePort": 443,
+      "protocol": "TCP"
+    }
+  ]
+}
