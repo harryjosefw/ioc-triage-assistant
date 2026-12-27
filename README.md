@@ -60,6 +60,14 @@ Tested on two made-up alerts:
 
 I also capped recommended actions at five, which cut the output from 10 steps to 5 with no change in the verdict.
 
+## Use it from Claude (MCP Server)
+
+`mcp_server.py` exposes the lookups as an MCP server, so Claude Desktop or Claude Code can call them during an investigation. It offers two tools, `enrich_ioc` and `extract_iocs`. The server returns raw threat intel and leaves the reasoning to the assistant, tells it to treat results as untrusted, and refuses to send private IPs to outside services.
+
+Setup: add the server to `claude_desktop_config.json` with the full path to the venv's python and to `mcp_server.py`, then restart Claude.
+
+![Claude using the MCP tools to triage an alert](screenshots/mcp-in-claude.png)
+
 ## Example output
 
 ![Alert verdict for a malicious EDR alert](screenshots/alert-verdict.png)
@@ -85,6 +93,6 @@ Result: The summaries dropped from a full paragraph to two sentences, and eviden
 
 - [x] Add more sources (AlienVault OTX)
 - [x] Accept a full SIEM alert (JSON) instead of a single IOC
-- [ ] Expose the lookups as an MCP server so Claude Code can call them directly
+- [x] Expose the lookups as an MCP server so Claude Code can call them directly
 - [ ] Add abuse.ch ThreatFox to catch fresh C2 infrastructure
 - [ ] Fetch AbuseIPDB report categories so the abuse type can be mapped to MITRE ATT&CK
