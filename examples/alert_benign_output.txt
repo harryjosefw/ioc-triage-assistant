@@ -1,0 +1,27 @@
+
+=== www.microsoft.com (domain) ===
+Verdict:    BENIGN (confidence: high)
+Summary:    www.microsoft.com is Microsoft's legitimate domain, with no malicious or suspicious VirusTotal detections and no OTX threat reports. No action is needed on the domain itself, though the alert that surfaced it may still merit a check.
+Evidence:
+  - VirusTotal: 0 malicious and 0 suspicious verdicts from 92 engines (60 harmless, 32 undetected)
+  - VirusTotal community reputation is positive at 77
+  - AlienVault OTX: 0 pulses reference this domain
+  - Data gap: no WHOIS, DNS or internal telemetry was supplied, so the context in which the domain was seen cannot be assessed
+Next steps:
+  - Close the indicator as benign and do not block it, as blocking would likely disrupt legitimate Microsoft services
+  - If it came from an alert, review the originating process, full URL and any lookalike domains, since malware can contact legitimate sites for connectivity checks
+  - If it came from a threat feed or detection rule, remove or allowlist the exact hostname there to reduce false positives
+
+##### ALERT VERDICT: PowerShell script execution by IT admin #####
+Verdict:    FALSE POSITIVE (severity: low, confidence: high)
+Summary:    An IT admin account on an IT admin workstation ran a script signed by CORP IT Code Signing from the internal deployment share, using the AllSigned policy, which only runs scripts signed by a trusted publisher. The only network connection was to Microsoft's legitimate website, which fits an Office update and has no malicious reputation. Nothing in the alert suggests malicious activity, though the script's contents and a matching change record were not supplied.
+Attack story:
+  - The it.admin account on IT-ADMIN-007 started PowerShell to run Update-Office.ps1 from the internal share \\fileserver\deploy.
+  - PowerShell ran with -ExecutionPolicy AllSigned, a restrictive setting that attackers rarely choose, and the alert lists the signer as CORP IT Code Signing.
+  - The alert also records a connection to www.microsoft.com over port 443, on a Microsoft 365 page, which is consistent with an Office update task.
+  - There is no sign of obfuscation, encoded commands, a suspicious download, credential access, persistence or lateral movement, so the likely explanation is routine software maintenance rather than an attack.
+Next steps:
+  - Close the alert as a false positive caused by routine IT administration.
+  - Confirm with the IT team or change records that the Update-Office.ps1 run was expected, and reopen the alert if it was not.
+  - Tune the detection to suppress this activity only when the CORP IT Code Signing signature is valid, the script path is \\fileserver\deploy and the user is an approved IT admin.
+  - Check that write access to \\fileserver\deploy and use of the code signing certificate are limited to authorised staff, since the tuning would rely on both.
