@@ -62,7 +62,7 @@ I also capped recommended actions at five, which cut the output from 10 steps to
 
 ## Example output
 
-[Alert verdict for a malicious EDR alert](screenshots/alert-verdict.png)
+![Alert verdict for a malicious EDR alert](screenshots/alert-verdict.png)
 
 Full example outputs:
 
