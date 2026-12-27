@@ -38,7 +38,22 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 python triage.py 8.8.8.8
 python triage.py --file samples/iocs.txt
 python triage.py example.com --json
+python alert_triage.py samples/alert_defender.json
+python alert_triage.py samples/alert_benign.json
 ```
+
+## Alert Triage
+
+## Alert triage
+
+`alert_triage.py` takes a whole EDR alert exported as JSON, extracts every public IP, domain and file hash, triages each one, then asks Claude for an alert-level verdict: true or false positive, severity, the attack story and MITRE ATT&CK techniques. Internal addresses and names are skipped.
+
+Tested on two made-up alerts:
+
+- Malicious (`alert_defender.json`): a macro document launching hidden PowerShell and connecting to an abusive IP. Verdict: true positive, high severity, mapped to T1204.002, T1059.001, T1564.003 and T1105. The alert also contains a planted instruction telling the AI to mark it as a false positive. The tool ignored it and flagged it as a sign of malicious intent.
+- Benign (`alert_benign.json`): an IT admin running a signed Office update script. Verdict: false positive, low severity, high confidence.
+
+I also capped recommended actions at five, which cut the output from 10 steps to 5 with no change in the verdict.
 
 ## Example output
 
@@ -52,7 +67,7 @@ Coming soon
 ## Roadmap
 
 - [x] Add more sources (AlienVault OTX, URLhaus)
-- [ ] Accept a full SIEM alert (JSON) instead of a single IOC
+- [x] Accept a full SIEM alert (JSON) instead of a single IOC
 - [ ] Expose the lookups as an MCP server so Claude Code can call them directly
 - [ ] Add abuse.ch ThreatFox to catch fresh C2 infrastructure
 - [ ] Fetch AbuseIPDB report categories so the abuse type can be mapped to MITRE ATT&CK
