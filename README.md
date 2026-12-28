@@ -68,6 +68,10 @@ Setup: add the server to `claude_desktop_config.json` with the full path to the 
 
 ![Claude using the MCP tools to triage an alert](screenshots/mcp-in-claude.png)
 
+## Logging and Guardrails
+
+Every tool call is logged as JSON, private IPs and internal hostnames are refused, and the logs feed the detection rules in ai-detection-rules 
+
 ## Example output
 
 ![Alert verdict for a malicious EDR alert](screenshots/alert-verdict.png)
