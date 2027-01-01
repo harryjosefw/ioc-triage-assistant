@@ -19,7 +19,7 @@ MAX_ALERT_BYTES = 100_000     # about 100 KB of alert JSON
 INTERNAL_SUFFIXES = (".local", ".internal", ".corp", ".lan", ".home.arpa")
 
 # --- Rate limit (T4: runaway agent burning API quota) ---
-RATE_LIMIT_CALLS = 20         # lookups allowed...
+RATE_LIMIT_CALLS = 10         # lookups allowed...
 RATE_LIMIT_WINDOW = 60        # ...per this many seconds
 
 

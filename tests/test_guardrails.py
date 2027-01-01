@@ -86,12 +86,12 @@ def test_normal_alert_still_works():
 
 # ---------- T4: a runaway agent can't burn the API quota ----------
 
-def test_rate_limit_blocks_the_21st_lookup(safe_server, tmp_path):
-    for i in range(20):
+def test_rate_limit_blocks_the_11th_lookup(safe_server, tmp_path):
+    for i in range(10):
         assert "error" not in mcp_server.enrich_ioc(f"site{i}.com")
-    result = mcp_server.enrich_ioc("site20.com")
+    result = mcp_server.enrich_ioc("site10.com")
     assert "rate limit" in result["error"]
-    assert len(safe_server) == 20
+    assert len(safe_server) == 10
     assert last_log(tmp_path)["status"] == "rate_limited"
 
 
