@@ -2,12 +2,14 @@
 
 A command-line tool that takes an indicator of compromise (IP address, domain or file hash), enriches it with threat intelligence from AbuseIPDB, VirusTotal and AlienVault OTX, and uses Claude to produce an analyst-style triage note: verdict, confidence, key evidence, MITRE ATT&CK mapping and recommended next steps.
 
-# Features
+## Features
 
 - Triages a single IOC or a whole EDR alert exported as JSON
 - Enriches from three threat intel sources: AbuseIPDB, VirusTotal and AlienVault OTX
 - Structured verdicts with confidence, evidence, MITRE ATT&CK mapping and prioritised next steps
 - Tested against prompt injection planted in alert data
+- Runs as an MCP server so an AI agent can call the lookups directly, hardened from a written threat model (OWASP LLM Top 10)
+- Guardrails enforced in code: internal data never leaves, rate limiting, input limits, all proven by 25 automated tests
 
 ## Why I built it
 
@@ -90,6 +92,8 @@ Full example outputs:
 
 - Known-malicious IP (91.243.22.180): flagged as suspicious, medium confidence. AbuseIPDB was strong (94), VirusTotal weak, and OTX had a year-old botnet pulse. Claude noted the age gap and that ISP addresses get reassigned, so it suggested a time-limited block.
 - Fresh C2 IP from ThreatFox: returned clean across all three sources, because new attacker infrastructure often isn't in reputation feeds yet. That's why the tool reports confidence, not just a verdict.
+- Writing the threat model as failing tests first found a real gap: the organisation's own domains (such as fileserver.corp.example.com) would have been sent to VirusTotal. Six tests failed before the fix and all 25 pass after it.
+- The rate limit didn't trigger when tested with a real AI agent, because the agent waits for each lookup to finish and never made 20 calls in a minute. I tuned it to 10, and the 11th lookup was then refused and caught by a Sigma rule. Unit tests prove the code works; testing with the real agent showed whether the setting was right.
 
 ## Prompt tuning
 
@@ -102,5 +106,7 @@ Result: The summaries dropped from a full paragraph to two sentences, and eviden
 - [x] Add more sources (AlienVault OTX)
 - [x] Accept a full SIEM alert (JSON) instead of a single IOC
 - [x] Expose the lookups as an MCP server so Claude Code can call them directly
+- [x] Harden the MCP server from a written threat model, with guardrails and tests
 - [ ] Add abuse.ch ThreatFox to catch fresh C2 infrastructure
 - [ ] Fetch AbuseIPDB report categories so the abuse type can be mapped to MITRE ATT&CK
+- [ ] Add a daily lookup cap, the remaining risk in threat T4
