@@ -20,14 +20,6 @@ As a SOC analyst I enrich indicators by hand across several threat intel sites, 
 3. Sends the enrichment to Claude with a fixed JSON schema, so every verdict has the same structure.
 4. Prints a readable report, or raw JSON with `--json`.
 
-## Security design
-
-- API keys live in a local `.env` file that is git-ignored.
-- Threat intel results come from third parties and are treated as untrusted: they are wrapped in `<enrichment>` tags and the model is told never to follow instructions inside them (a prompt injection defence, OWASP LLM01).
-- AlienVault OTX pulse names are written by the community, so they're cut to 150 characters before reaching Claude, limiting the room for an injected instruction.
-- The model only produces a recommendation; it takes no actions.
-- Only public or test indicators are used in this repo.
-
 ## Setup
 
 ```bash
@@ -75,7 +67,9 @@ The MCP server is built from a written [threat model](THREAT_MODEL.md) against t
 - **Internal data never leaves:** private IPs, internal hostnames (.local, .internal, .corp, .lan, .home.arpa) and the organisation's own domains (set in `ORG_DOMAINS`) are refused.
 - **Rate limited:** at most 10 lookups a minute, tuned to how fast the agent really calls the tool, so a runaway or manipulated agent can't burn the API quota.
 - **Input limits:** indicators up to 253 characters, alerts up to about 100 KB, no control characters.
-- **Read-only by design:** the two tools only look things up; nothing can change, send or delete.
+- **Untrusted results:** threat intel comes from third parties, so results are wrapped in `<enrichment>` tags and the model is told never to follow instructions inside them (OWASP LLM01). AlienVault OTX pulse names are written by the community, so they're cut to 150 characters.
+- **Read-only by design:** the tools only look things up and the model only recommends; nothing can change, send or delete.
+- **Keys stay local:** API keys live in a git-ignored `.env` file. Only public or test indicators are used in this repo.
 - **Every decision logged** to `logs/mcp_tool_calls.jsonl` (kept out of Git) as allowed, refused, rate_limited or error, and detected by the rules in [ai-detection-rules](https://github.com/harryjosefw/ai-detection-rules).
 
 The controls are tested by 25 tests that need no API keys: `python -m pytest -v`.
