@@ -74,6 +74,8 @@ The MCP server is built from a written [threat model](THREAT_MODEL.md) against t
 
 The controls are tested by 25 tests that need no API keys: `python -m pytest -v`.
 
+![docs/](rate-limit-demo.png)
+
 ## Example output
 
 ![Alert verdict for a malicious EDR alert](screenshots/alert-verdict.png)
