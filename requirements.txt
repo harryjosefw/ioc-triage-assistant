@@ -2,3 +2,4 @@ anthropic
 requests
 python-dotenv
 mcp==2.4.1
+pytest
