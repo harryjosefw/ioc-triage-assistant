@@ -8,7 +8,6 @@ Tools:
 The assistant does the reasoning itself, so these tools never call the
 Claude API: they only return threat intel data.
 """
-import ipaddress
 import json
 import uuid
 from datetime import datetime, timezone
@@ -17,6 +16,8 @@ from pathlib import Path
 from mcp.server.mcpserver import MCPServer
 
 from alert_triage import extract_iocs as _extract_iocs
+from guardrails import (MAX_ALERT_BYTES, MAX_IOC_LENGTH, RateLimiter,
+                        check_domain, check_input, check_ip)
 from triage import enrich, ioc_type
 
 # Every tool call is written to logs/mcp_tool_calls.jsonl, one JSON object per
@@ -24,12 +25,13 @@ from triage import enrich, ioc_type
 # project, so the same Sigma rules can run against it.
 # Never print here: stdout is the channel the assistant talks to the server on.
 
-INTERNAL_SUFFIXES = (".local", ".internal", ".corp", ".lan", ".home.arpa")
 LOG_FILE = Path(__file__).resolve().parent / "logs" / "mcp_tool_calls.jsonl"
+limiter = RateLimiter()
 
 
 def log_tool_call(tool: str, argument: str, status: str, detail: str = "") -> None:
-    """Append one tool call to the log. status is allowed, refused or error."""
+    """Append one tool call to the log. status is allowed, refused,
+    rate_limited or error."""
     try:
         LOG_FILE.parent.mkdir(exist_ok=True)
         event = {
@@ -63,19 +65,24 @@ mcp = MCPServer(
 def enrich_ioc(ioc: str) -> dict:
     """Look up one IP address, domain or file hash (MD5, SHA-1 or SHA-256)
     in AbuseIPDB, VirusTotal and AlienVault OTX, and return the raw threat
-    intel. Private and internal IPs are refused."""
+    intel. Private IPs, internal hostnames and the organisation's own domains
+    are refused, and lookups are rate limited."""
     ioc = ioc.strip()
+    if reason := check_input(ioc, MAX_IOC_LENGTH):
+        log_tool_call("enrich_ioc", ioc, "refused", reason)
+        return {"ioc": ioc[:100], "error": f"Refused: {reason}."}
     try:
         kind = ioc_type(ioc)
     except ValueError as e:
         log_tool_call("enrich_ioc", ioc, "error", str(e))
         return {"ioc": ioc, "error": str(e)}
-    if kind == "ip" and not ipaddress.ip_address(ioc).is_global:
-        log_tool_call("enrich_ioc", ioc, "refused", "private or internal IP")
-        return {"ioc": ioc, "error": "Private or internal IP: not sent to threat intel services."}
-    if kind == "domain" and ioc.lower().endswith(INTERNAL_SUFFIXES):
-        log_tool_call("enrich_ioc", ioc, "refused", "internal hostname")
-        return {"ioc": ioc, "error": "Internal hostname: not sent to threat intel services."}
+    reason = check_ip(ioc) if kind == "ip" else check_domain(ioc) if kind == "domain" else None
+    if reason:
+        log_tool_call("enrich_ioc", ioc, "refused", reason)
+        return {"ioc": ioc, "error": f"Refused: {reason}. Not sent to threat intel services."}
+    if reason := limiter.check():
+        log_tool_call("enrich_ioc", ioc, "rate_limited", reason)
+        return {"ioc": ioc, "error": f"Refused: {reason}. Wait a minute and try again."}
     log_tool_call("enrich_ioc", ioc, "allowed", kind)
     return {
         "ioc": ioc,
@@ -90,6 +97,9 @@ def extract_iocs(alert_json: str) -> dict:
     """Extract the public IP addresses, domains and file hashes from a
     SIEM or EDR alert given as a JSON string. Internal IPs and hostnames
     are skipped. Use enrich_ioc on each result."""
+    if reason := check_input(alert_json.replace("\n", " ").replace("\r", " ").replace("\t", " "), MAX_ALERT_BYTES):
+        log_tool_call("extract_iocs", alert_json, "refused", reason)
+        return {"error": f"Refused: {reason}."}
     try:
         alert = json.loads(alert_json)
     except json.JSONDecodeError as e:
