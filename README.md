@@ -68,9 +68,17 @@ Setup: add the server to `claude_desktop_config.json` with the full path to the 
 
 ![Claude using the MCP tools to triage an alert](screenshots/mcp-in-claude.png)
 
-## Logging and Guardrails
+## Security
 
-Every tool call is logged as JSON, private IPs and internal hostnames are refused, and the logs feed the detection rules in ai-detection-rules 
+The MCP server is built from a written [threat model](THREAT_MODEL.md) against the OWASP Top 10 for LLM Applications. Every control runs in code, before anything leaves the machine, so it holds whatever the AI assistant decides to do:
+
+- **Internal data never leaves:** private IPs, internal hostnames (.local, .internal, .corp, .lan, .home.arpa) and the organisation's own domains (set in `ORG_DOMAINS`) are refused.
+- **Rate limited:** at most 10 lookups a minute, tuned to how fast the agent really calls the tool, so a runaway or manipulated agent can't burn the API quota.
+- **Input limits:** indicators up to 253 characters, alerts up to about 100 KB, no control characters.
+- **Read-only by design:** the two tools only look things up; nothing can change, send or delete.
+- **Every decision logged** to `logs/mcp_tool_calls.jsonl` (kept out of Git) as allowed, refused, rate_limited or error, and detected by the rules in [ai-detection-rules](https://github.com/harryjosefw/ai-detection-rules).
+
+The controls are tested by 25 tests that need no API keys: `python -m pytest -v`.
 
 ## Example output
 
