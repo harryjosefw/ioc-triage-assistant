@@ -1,5 +1,7 @@
 # IOC Triage Assistant
 
+![Guardrail tests](https://github.com/harryjosefw/ioc-triage-assistant/actions/workflows/tests.yml/badge.svg)
+
 A command-line tool that takes an indicator of compromise (IP address, domain or file hash), enriches it with threat intelligence from AbuseIPDB, VirusTotal and AlienVault OTX, and uses Claude to produce an analyst-style triage note: verdict, confidence, key evidence, MITRE ATT&CK mapping and recommended next steps.
 
 ## Features
